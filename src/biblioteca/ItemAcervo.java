@@ -1,167 +1,166 @@
 package biblioteca;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
-/**
- * Superclasse ABSTRATA de todo item do acervo (livro, revista, midia, jornal).
- * Nao pode ser instanciada: "item generico" nao existe na biblioteca real.
- * Implementa Emprestavel: todo item do acervo sabe ser emprestado.
- * Implementa Comparable: todo item sabe dizer se vem antes ou depois de outro
- * (a ordem natural do acervo e por titulo, com desempate pelo ano).
- */
 public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> {
 
-    // static final: constante da CLASSE. Nome em MAIUSCULAS, por convencao.
     public static final int PRAZO_PADRAO = 7;
+    public static final String SEPARADOR = ";";
 
-    // static: pertence a classe, nao ao objeto. Um contador para todos.
     private static int totalItens = 0;
 
-    // Atributos comuns a todo item. Permanecem private mesmo para as
-    // subclasses: elas acessam pelos getters (norma do projeto).
-    // final: recebe valor no construtor e nunca mais muda. Titulo e identidade.
     private final String titulo;
-    // O ano compoe a identidade (Aula 5). Com um unico construtor que
-    // atribui (Aula 6), ele finalmente pode ser final, como o titulo.
     private final int anoPublicacao;
     private StatusItem status;
+    private LocalDate dataDevolucaoPrevista;
 
-    // Construtor minimo: delega ao completo com ano 0. A partir da Aula 6
-    // o encadeamento se INVERTE: toda construcao passa pela validacao abaixo.
     public ItemAcervo(String titulo) {
         this(titulo, 0);
     }
 
-    // Construtor completo: o UNICO que valida e atribui.
     public ItemAcervo(String titulo, int anoPublicacao) {
-        // Dado invalido nao e situacao a tratar: e erro de quem constroi.
-        // IllegalArgumentException e NAO verificada (filha de RuntimeException).
         if (titulo == null || titulo.isBlank()) {
             throw new IllegalArgumentException("Titulo obrigatorio");
         }
         if (anoPublicacao < 0) {
             throw new IllegalArgumentException("Ano invalido: " + anoPublicacao);
         }
-        // So chega aqui o que passou na validacao: o objeto nasce valido
-        // e o contador so conta itens que de fato existem.
         this.titulo = titulo;
         this.anoPublicacao = anoPublicacao;
         this.status = StatusItem.DISPONIVEL;
-        totalItens++; // conta na classe, nao no objeto
+        totalItens++;
     }
 
-    // ----- METODOS ABSTRATOS: assinatura sem corpo, obrigatorios na subclasse -----
-
-    // Redeclarado aqui, sem corpo, para deixar explicito: quem estender
-    // ItemAcervo E OBRIGADO a dizer qual e o seu prazo.
     public abstract int calcularPrazoDevolucao();
 
-    // O nome do tipo, usado pela ficha logo abaixo.
     public abstract String getTipo();
 
-    // ----- METODO CONCRETO QUE USA UM METODO ABSTRATO -----
+    public abstract String camposDaLinha();
 
-    // A superclasse organiza a ficha; a subclasse fornece so a parte que varia.
     public void exibirFicha() {
         System.out.println("--- " + getTipo() + " ---");
         System.out.println("Titulo : " + titulo);
         System.out.println("Ano    : " + anoPublicacao);
         System.out.println("Status : " + status.getDescricao());
+        if (dataDevolucaoPrevista != null) {
+            System.out.println("Devolver: " + Datas.formatar(dataDevolucaoPrevista));
+        }
     }
-
-    // ----- CONTRATO Emprestavel, implementado uma unica vez para toda a familia -----
 
     @Override
     public void emprestar(Usuario usuario) {
-        // A regra saiu daqui e foi para o enum: quem sabe se um estado
-        // permite emprestimo e o proprio estado.
+        emprestar(usuario, LocalDate.now());
+    }
+
+    public void emprestar(Usuario usuario, LocalDate dataEmprestimo) {
         if (!status.permiteEmprestimo()) {
             System.out.println(titulo + ": indisponivel (" + status.getDescricao() + ")");
             return;
         }
         status = StatusItem.EMPRESTADO;
-        // calcularPrazoDevolucao() e abstrato aqui: quem responde e o objeto real.
+        dataDevolucaoPrevista = dataEmprestimo.plusDays(calcularPrazoDevolucao());
         System.out.println(titulo + " emprestado a " + usuario.getNome()
-                + " por " + calcularPrazoDevolucao() + " dias");
+                + " por " + calcularPrazoDevolucao() + " dias (devolver ate "
+                + Datas.formatar(dataDevolucaoPrevista) + ")");
     }
 
     @Override
     public void devolver() {
-        status = StatusItem.DISPONIVEL;
-        System.out.println(titulo + " devolvido");
+        devolver(LocalDate.now());
     }
 
-    // O extravio, plantado no enum desde a Aula 4, ganha um verbo.
-    // Depois de extraviado, permiteEmprestimo() devolve false.
+    public void devolver(LocalDate dataDevolucao) {
+        long atraso = diasDeAtraso(dataDevolucao);
+        status = StatusItem.DISPONIVEL;
+        dataDevolucaoPrevista = null;
+        if (atraso > 0) {
+            System.out.println(titulo + " devolvido com " + atraso + " dia(s) de atraso");
+        } else {
+            System.out.println(titulo + " devolvido");
+        }
+    }
+
+    public long diasDeAtraso(LocalDate data) {
+        if (dataDevolucaoPrevista == null || !data.isAfter(dataDevolucaoPrevista)) {
+            return 0;
+        }
+        return ChronoUnit.DAYS.between(dataDevolucaoPrevista, data);
+    }
+
     public void registrarExtravio() {
         status = StatusItem.EXTRAVIADO;
+        dataDevolucaoPrevista = null;
         System.out.println(titulo + " registrado como extraviado");
     }
 
     @Override
     public boolean estaDisponivel() {
-        return status == StatusItem.DISPONIVEL; // enum se compara com ==
+        return status == StatusItem.DISPONIVEL;
     }
 
-    // Sobrescreve o toString() herdado de Object. A partir daqui,
-    // System.out.println(item) e "..." + item usam esta representacao.
+    public String paraLinha() {
+        String devolucao = (dataDevolucaoPrevista == null) ? "" : dataDevolucaoPrevista.toString();
+        return getTipo() + SEPARADOR + titulo + SEPARADOR + anoPublicacao
+                + SEPARADOR + status.name() + SEPARADOR + devolucao
+                + SEPARADOR + camposDaLinha();
+    }
+
+    void restaurarSituacao(StatusItem status, LocalDate dataDevolucaoPrevista) {
+        this.status = status;
+        this.dataDevolucaoPrevista = dataDevolucaoPrevista;
+    }
+
     @Override
     public String toString() {
         return titulo + " (" + anoPublicacao + ")";
     }
 
-    // ----- IDENTIDADE: quando dois itens sao "o mesmo"? -----
-    // Object.equals() compara ENDERECO: dois objetos so sao iguais se forem
-    // o mesmo objeto. Para o acervo, dois itens sao o mesmo quando tem o
-    // mesmo tipo, o mesmo titulo e o mesmo ano. A receita tem quatro passos.
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {                       // 1) mesmo objeto: igual
+        if (this == obj) {
             return true;
         }
         if (obj == null || getClass() != obj.getClass()) {
-            return false;                        // 2) nulo ou tipo diferente
+            return false;
         }
-        ItemAcervo outro = (ItemAcervo) obj;     // 3) agora o cast e seguro
-        return titulo.equals(outro.titulo)       // 4) compara os atributos
+        ItemAcervo outro = (ItemAcervo) obj;
+        return titulo.equals(outro.titulo)
                 && anoPublicacao == outro.anoPublicacao;
     }
 
-    // REGRA: quem sobrescreve equals() sobrescreve hashCode() com os MESMOS
-    // atributos. Objetos iguais devem ter o mesmo hash — HashMap depende disso.
     @Override
     public int hashCode() {
         return Objects.hash(titulo, anoPublicacao);
     }
 
-    // ----- ORDEM NATURAL: Comparable -----
-    // Devolve negativo se este item vem ANTES do outro, zero se empatam
-    // e positivo se vem DEPOIS. E o que Collections.sort() consulta.
     @Override
     public int compareTo(ItemAcervo outro) {
         int porTitulo = titulo.compareTo(outro.titulo);
         if (porTitulo != 0) {
-            return porTitulo; // titulos diferentes decidem
+            return porTitulo;
         }
-        return Integer.compare(anoPublicacao, outro.anoPublicacao); // desempate
+        return Integer.compare(anoPublicacao, outro.anoPublicacao);
     }
 
-    // Metodo static: chamado pela CLASSE -> ItemAcervo.getTotalItens()
     public static int getTotalItens() {
         return totalItens;
     }
 
-    // Titulo e identidade do item: getter, sem setter.
     public String getTitulo() {
         return titulo;
     }
 
-    // Ano compoe a identidade do item: getter, sem setter (Aula 5), e final (Aula 6).
     public int getAnoPublicacao() {
         return anoPublicacao;
     }
 
     public StatusItem getStatus() {
         return status;
+    }
+
+    public LocalDate getDataDevolucaoPrevista() {
+        return dataDevolucaoPrevista;
     }
 }

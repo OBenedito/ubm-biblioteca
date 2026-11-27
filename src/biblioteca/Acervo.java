@@ -1,5 +1,6 @@
 package biblioteca;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -40,17 +41,17 @@ public class Acervo {
         throw new ItemNaoEncontradoException(titulo);
     }
 
-    public void emprestar(String titulo, Usuario usuario)
+    public void emprestar(String titulo, Usuario usuario, LocalDate data)
             throws ItemNaoEncontradoException, ItemIndisponivelException {
         ItemAcervo item = buscarPorTitulo(titulo);
         if (!item.estaDisponivel()) {
             throw new ItemIndisponivelException(item);
         }
-        item.emprestar(usuario);
+        item.emprestar(usuario, data);
     }
 
-    public void devolver(String titulo) throws ItemNaoEncontradoException {
-        buscarPorTitulo(titulo).devolver();
+    public void devolver(String titulo, LocalDate data) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).devolver(data);
     }
 
     public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {

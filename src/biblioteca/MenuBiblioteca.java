@@ -1,5 +1,8 @@
 package biblioteca;
 
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -7,11 +10,14 @@ public class MenuBiblioteca {
 
     private final Acervo acervo;
     private final Map<String, Usuario> usuarios;
+    private final RepositorioAcervo repositorio;
     private final Scanner entrada = new Scanner(System.in);
 
-    public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios) {
+    public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios,
+                          RepositorioAcervo repositorio) {
         this.acervo = acervo;
         this.usuarios = usuarios;
+        this.repositorio = repositorio;
     }
 
     public void executar() {
@@ -27,7 +33,7 @@ public class MenuBiblioteca {
                 case 5 -> registrarExtravio();
                 case 6 -> darBaixaNosExtraviados();
                 case 7 -> exibirSituacaoAcervo();
-                case 0 -> System.out.println("Ate logo!");
+                case 0 -> salvarESair();
                 default -> System.out.println("Opcao invalida: escolha de 0 a 7.");
             }
         } while (opcao != 0);
@@ -43,7 +49,7 @@ public class MenuBiblioteca {
         System.out.println("5 - Registrar extravio");
         System.out.println("6 - Dar baixa nos extraviados");
         System.out.println("7 - Situacao do acervo");
-        System.out.println("0 - Sair");
+        System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
 
@@ -61,6 +67,14 @@ public class MenuBiblioteca {
         return entrada.nextLine().trim();
     }
 
+    private LocalDate perguntarData(String rotulo) {
+        String texto = perguntar(rotulo + " (dd/mm/aaaa, Enter = hoje): ");
+        if (texto.isEmpty()) {
+            return LocalDate.now();
+        }
+        return Datas.ler(texto);
+    }
+
     private void buscar() {
         String titulo = perguntar("Titulo: ");
         try {
@@ -76,19 +90,27 @@ public class MenuBiblioteca {
         String matricula = perguntar("Matricula: ");
         try {
             Usuario usuario = buscarUsuario(matricula);
-            acervo.emprestar(titulo, usuario);
+            LocalDate data = perguntarData("Data do emprestimo");
+            acervo.emprestar(titulo, usuario, data);
         } catch (ItemNaoEncontradoException | ItemIndisponivelException
                  | UsuarioNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
         }
     }
 
     private void devolver() {
         String titulo = perguntar("Titulo: ");
         try {
-            acervo.devolver(titulo);
+            LocalDate data = perguntarData("Data da devolucao");
+            acervo.devolver(titulo, data);
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
         }
     }
 
@@ -118,6 +140,17 @@ public class MenuBiblioteca {
         for (ItemAcervo item : acervo.listarDisponiveis()) {
             System.out.println(item);
         }
+    }
+
+    private void salvarESair() {
+        try {
+            repositorio.salvar(acervo);
+            System.out.println("Acervo salvo em " + repositorio.getArquivo().getFileName()
+                    + " (" + acervo.tamanho() + " itens)");
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar: " + e.getMessage());
+        }
+        System.out.println("Ate logo!");
     }
 
     private Usuario buscarUsuario(String matricula) throws UsuarioNaoEncontradoException {

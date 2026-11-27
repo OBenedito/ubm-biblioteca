@@ -1,13 +1,8 @@
 package biblioteca;
 
-/**
- * Uma revista E UM item do acervo. Acrescenta edicao e periodicidade.
- * Na Aula 3 herdava os 7 dias em silencio; agora a classe abstrata
- * OBRIGA a declarar o prazo — e ele passa a ser uma decisao escrita.
- */
 public class Revista extends ItemAcervo {
     private int edicao;
-    private String periodicidade; // "Mensal", "Trimestral", "Semestral"...
+    private String periodicidade;
 
     public Revista(String titulo, int ano, int edicao, String periodicidade) {
         super(titulo, ano);
@@ -15,8 +10,6 @@ public class Revista extends ItemAcervo {
         this.periodicidade = periodicidade;
     }
 
-    // O prazo da revista E o prazo padrao — mas agora dito, nao omitido.
-    // PRAZO_PADRAO e a constante herdada de ItemAcervo.
     @Override
     public int calcularPrazoDevolucao() {
         return PRAZO_PADRAO;
@@ -25,6 +18,11 @@ public class Revista extends ItemAcervo {
     @Override
     public String getTipo() {
         return "Revista";
+    }
+
+    @Override
+    public String camposDaLinha() {
+        return edicao + SEPARADOR + periodicidade;
     }
 
     @Override

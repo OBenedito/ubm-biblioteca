@@ -30,6 +30,11 @@ public class Livro extends ItemAcervo {
     }
 
     @Override
+    public String camposDaLinha() {
+        return autor + SEPARADOR + numeroPaginas;
+    }
+
+    @Override
     public void exibirFicha() {
         super.exibirFicha();
         System.out.println("Autor   : " + autor);
