@@ -10,10 +10,12 @@ public class Principal {
 
     public static void main(String[] args) {
         RepositorioAcervo repositorio = new RepositorioAcervo(Path.of("dados", "acervo.csv"));
-        Acervo acervo = carregarOuCriar(repositorio);
-        Map<String, Usuario> usuarios = criarUsuarios();
+        RepositorioUsuarios repositorioUsuarios = new RepositorioUsuarios(Path.of("dados", "usuarios.csv"));
 
-        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios, repositorio);
+        Acervo acervo = carregarOuCriar(repositorio);
+        Map<String, Usuario> usuarios = carregarOuCriarUsuarios(repositorioUsuarios);
+
+        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios, repositorio, repositorioUsuarios);
         menu.executar();
     }
 
@@ -31,6 +33,20 @@ public class Principal {
         Acervo acervo = criarAcervoInicial();
         System.out.println("Primeira execucao: acervo inicial com " + acervo.tamanho() + " itens");
         return acervo;
+    }
+
+    private static Map<String, Usuario> carregarOuCriarUsuarios(RepositorioUsuarios repositorioUsuarios) {
+        if (repositorioUsuarios.existe()) {
+            try {
+                Map<String, Usuario> usuarios = repositorioUsuarios.carregar();
+                System.out.println("Usuarios carregados de " + repositorioUsuarios.getArquivo().getFileName()
+                        + ": " + usuarios.size() + " usuarios");
+                return usuarios;
+            } catch (IOException e) {
+                System.out.println("Erro ao ler usuarios: " + e.getMessage());
+            }
+        }
+        return criarUsuarios();
     }
 
     private static Acervo criarAcervoInicial() {

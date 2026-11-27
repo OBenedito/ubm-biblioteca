@@ -3,11 +3,13 @@ package biblioteca;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class RepositorioAcervo {
+
     private static final String CABECALHO = "# tipo; titulo; ano; status; devolucao; campos do tipo";
     private final Path arquivo;
 
@@ -15,8 +17,13 @@ public class RepositorioAcervo {
         this.arquivo = arquivo;
     }
 
-    public Path getArquivo() { return arquivo; }
-    public boolean existe() { return Files.exists(arquivo); }
+    public Path getArquivo() {
+        return arquivo;
+    }
+
+    public boolean existe() {
+        return Files.exists(arquivo);
+    }
 
     public void salvar(Acervo acervo) throws IOException {
         List<String> linhas = new ArrayList<>();
@@ -25,15 +32,26 @@ public class RepositorioAcervo {
             linhas.add(item.paraLinha());
         }
         Path pasta = arquivo.getParent();
-        if (pasta != null) Files.createDirectories(pasta);
+        if (pasta != null) {
+            Files.createDirectories(pasta);
+        }
         Files.write(arquivo, linhas);
     }
 
     public Acervo carregar() throws IOException {
         Acervo acervo = new Acervo();
-        for (String linha : Files.readAllLines(arquivo)) {
-            if (linha.isBlank() || linha.startsWith("#")) continue;
-            acervo.adicionar(criarItem(linha));
+        List<String> linhas = Files.readAllLines(arquivo);
+        for (int i = 0; i < linhas.size(); i++) {
+            int numeroLinha = i + 1;
+            String linha = linhas.get(i);
+            if (linha.isBlank() || linha.startsWith("#")) {
+                continue;
+            }
+            try {
+                acervo.adicionar(criarItem(linha));
+            } catch (IllegalArgumentException | IndexOutOfBoundsException | DateTimeException e) {
+                System.out.println("Linha " + numeroLinha + " ignorada: " + e.getMessage());
+            }
         }
         return acervo;
     }

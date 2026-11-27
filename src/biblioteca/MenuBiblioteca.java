@@ -3,6 +3,7 @@ package biblioteca;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -11,13 +12,15 @@ public class MenuBiblioteca {
     private final Acervo acervo;
     private final Map<String, Usuario> usuarios;
     private final RepositorioAcervo repositorio;
+    private final RepositorioUsuarios repositorioUsuarios;
     private final Scanner entrada = new Scanner(System.in);
 
     public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios,
-                          RepositorioAcervo repositorio) {
+                          RepositorioAcervo repositorio, RepositorioUsuarios repositorioUsuarios) {
         this.acervo = acervo;
         this.usuarios = usuarios;
         this.repositorio = repositorio;
+        this.repositorioUsuarios = repositorioUsuarios;
     }
 
     public void executar() {
@@ -33,8 +36,9 @@ public class MenuBiblioteca {
                 case 5 -> registrarExtravio();
                 case 6 -> darBaixaNosExtraviados();
                 case 7 -> exibirSituacaoAcervo();
+                case 8 -> listarItensEmAtraso();
                 case 0 -> salvarESair();
-                default -> System.out.println("Opcao invalida: escolha de 0 a 7.");
+                default -> System.out.println("Opcao invalida: escolha de 0 a 8.");
             }
         } while (opcao != 0);
     }
@@ -49,6 +53,7 @@ public class MenuBiblioteca {
         System.out.println("5 - Registrar extravio");
         System.out.println("6 - Dar baixa nos extraviados");
         System.out.println("7 - Situacao do acervo");
+        System.out.println("8 - Itens em atraso");
         System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
@@ -142,6 +147,23 @@ public class MenuBiblioteca {
         }
     }
 
+    private void listarItensEmAtraso() {
+        try {
+            LocalDate dataReferencia = perguntarData("Data de referencia");
+            List<ItemAcervo> atrasados = acervo.listarAtrasados(dataReferencia);
+            if (atrasados.isEmpty()) {
+                System.out.println("Nenhum item em atraso em " + Datas.formatar(dataReferencia));
+                return;
+            }
+            for (ItemAcervo item : atrasados) {
+                System.out.println(item + ": " + item.diasDeAtraso(dataReferencia) + " dia(s) de atraso");
+            }
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
+        }
+    }
+
     private void salvarESair() {
         try {
             repositorio.salvar(acervo);
@@ -149,6 +171,13 @@ public class MenuBiblioteca {
                     + " (" + acervo.tamanho() + " itens)");
         } catch (IOException e) {
             System.out.println("Erro ao salvar: " + e.getMessage());
+        }
+        try {
+            repositorioUsuarios.salvar(usuarios);
+            System.out.println("Usuarios salvos em " + repositorioUsuarios.getArquivo().getFileName()
+                    + " (" + usuarios.size() + " usuarios)");
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar usuarios: " + e.getMessage());
         }
         System.out.println("Ate logo!");
     }

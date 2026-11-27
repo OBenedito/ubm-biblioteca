@@ -89,6 +89,10 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
         return ChronoUnit.DAYS.between(dataDevolucaoPrevista, data);
     }
 
+    public boolean estaAtrasado(LocalDate data) {
+        return diasDeAtraso(data) > 0;
+    }
+
     public void registrarExtravio() {
         status = StatusItem.EXTRAVIADO;
         dataDevolucaoPrevista = null;

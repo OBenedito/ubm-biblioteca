@@ -110,6 +110,16 @@ public class Acervo {
         return disponiveis;
     }
 
+    public List<ItemAcervo> listarAtrasados(LocalDate data) {
+        List<ItemAcervo> atrasados = new ArrayList<>();
+        for (ItemAcervo item : itens) {
+            if (item.estaAtrasado(data)) {
+                atrasados.add(item);
+            }
+        }
+        return atrasados;
+    }
+
     public Map<StatusItem, Integer> contarPorStatus() {
         Map<StatusItem, Integer> contagem = new HashMap<>();
         for (StatusItem s : StatusItem.values()) {
