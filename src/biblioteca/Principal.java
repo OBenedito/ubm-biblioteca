@@ -7,7 +7,6 @@ public class Principal {
 
     public static void main(String[] args) {
 
-        // ----- O CENARIO: os mesmos itens e usuarios da Aula 5 -----
         Livro l1 = new Livro("Dom Casmurro", "Machado de Assis", 1899);
         Livro l2 = new Livro("O Cortico", "Aluisio Azevedo", 1890);
         l2.setNumeroPaginas(304);
@@ -30,28 +29,35 @@ public class Principal {
         acervo.adicionar(m1);
         acervo.adicionar(j1);
 
-        // Cadastro por matricula (Aula 5): agora usado pelo menu.
         Map<String, Usuario> usuarios = new HashMap<>();
         usuarios.put(u1.getMatricula(), u1);
         usuarios.put(u2.getMatricula(), u2);
 
-        // ----- VALIDACAO: o objeto invalido nao chega a nascer -----
         System.out.println("=== Validacao ===");
         try {
-            new Livro("", "Autor desconhecido", 2020); // titulo vazio
+            new Livro("", "Autor desconhecido", 2020);
             System.out.println("Esta linha nunca e impressa");
         } catch (IllegalArgumentException e) {
             System.out.println("Cadastro recusado: " + e.getMessage());
         } finally {
-            // finally executa SEMPRE, com ou sem excecao.
-            // O contador continua em 6: o livro recusado nao foi contado.
             System.out.println("Itens criados: " + ItemAcervo.getTotalItens());
         }
 
-        // ----- EXCECOES PROPRIAS: o spoiler da Aula 5, agora de verdade -----
+        try {
+            new Usuario("Usuario Sem Matricula", "");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Cadastro de usuario recusado: " + e.getMessage());
+        }
+
+        try {
+            acervo.adicionar(new Livro("Dom Casmurro", "Outro Autor", 1899));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Duplicata recusada: " + e.getMessage());
+        }
+
         System.out.println("=== Emprestimos pelo acervo ===");
         try {
-            acervo.emprestar("Quincas Borba", u1); // nao existe...
+            acervo.emprestar("Quincas Borba", u1);
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         } catch (ItemIndisponivelException e) {
@@ -59,15 +65,14 @@ public class Principal {
         }
 
         try {
-            acervo.emprestar("Dom Casmurro", u1); // sai normalmente
-            acervo.emprestar("Dom Casmurro", u2); // ja emprestado: lanca
+            acervo.emprestar("Dom Casmurro", u1);
+            acervo.emprestar("Dom Casmurro", u2);
             System.out.println("Esta linha nunca e impressa");
         } catch (ItemNaoEncontradoException | ItemIndisponivelException e) {
             System.out.println("Erro: " + e.getMessage());
         }
-        l1.devolver(); // menu comeca com tudo disponivel
+        l1.devolver();
 
-        // ----- O MENU: daqui em diante, quem conduz e o usuario -----
         MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios);
         menu.executar();
     }

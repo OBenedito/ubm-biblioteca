@@ -9,6 +9,12 @@ public class Usuario {
     private String email;
 
     public Usuario(String nome, String matricula) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome obrigatorio");
+        }
+        if (matricula == null || matricula.isBlank()) {
+            throw new IllegalArgumentException("Matricula obrigatoria");
+        }
         this.nome = nome;
         this.matricula = matricula;
     }
@@ -32,28 +38,23 @@ public class Usuario {
         System.out.println("Email    : " + email);
     }
 
-    // Formato: Nome (matricula)
     @Override
     public String toString() {
         return nome + " (" + matricula + ")";
     }
 
-    // ----- IDENTIDADE: a matricula e quem a pessoa E -----
-    // Nome, curso e e-mail podem mudar; a matricula nao. Mesma receita de
-    // quatro passos de ItemAcervo, agora com um atributo so.
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) { // 1) mesmo objeto: igual
+        if (this == obj) {
             return true;
         }
         if (obj == null || getClass() != obj.getClass()) {
-            return false; // 2) nulo ou tipo diferente
+            return false;
         }
-        Usuario outro = (Usuario) obj; // 3) agora o cast e seguro
-        return matricula.equals(outro.matricula); // 4) compara a matricula
+        Usuario outro = (Usuario) obj;
+        return matricula.equals(outro.matricula);
     }
 
-    // Mesmo atributo do equals: objetos iguais tem o mesmo hash.
     @Override
     public int hashCode() {
         return Objects.hash(matricula);

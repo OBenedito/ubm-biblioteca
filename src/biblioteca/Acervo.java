@@ -8,62 +8,43 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * O acervo da biblioteca: a colecao de todos os itens, encapsulada.
- * Substitui o vetor ItemAcervo[] do Principal — que tinha tamanho fixo
- * e nao sabia procurar, remover nem ordenar.
- * Quem usa o acervo nao toca na lista: pede pelos metodos desta classe.
- */
 public class Acervo {
 
-    // List e a INTERFACE (o contrato); ArrayList e a IMPLEMENTACAO.
-    // Declarar pelo contrato e a mesma ideia de Emprestavel[] na Aula 4.
-    // final: a referencia a lista nunca troca; o CONTEUDO dela muda.
     private final List<ItemAcervo> itens = new ArrayList<>();
 
-    // ----- INSERIR E REMOVER: o que o vetor nunca soube fazer -----
-
     public void adicionar(ItemAcervo item) {
-        itens.add(item); // a lista cresce sozinha
+        if (contem(item)) {
+            throw new IllegalArgumentException("Item ja existe no acervo: " + item);
+        }
+        itens.add(item);
     }
 
-    // remove(Object) procura com equals(): sem o equals de ItemAcervo,
-    // so removeria se recebesse EXATAMENTE o mesmo objeto.
     public boolean remover(ItemAcervo item) {
-        return itens.remove(item); // true se achou e removeu
+        return itens.remove(item);
     }
 
-    // contains() tambem pergunta ao equals().
     public boolean contem(ItemAcervo item) {
         return itens.contains(item);
     }
 
     public int tamanho() {
-        return itens.size(); // size(), nao length
+        return itens.size();
     }
 
-    // ----- BUSCA -----
-    // Percorre a lista com for-each: "para cada item em itens".
-    // Aula 6: quando nao encontra, em vez de devolver null, LANCA uma excecao.
-    // O throws na assinatura avisa (e obriga) quem chama.
     public ItemAcervo buscarPorTitulo(String titulo) throws ItemNaoEncontradoException {
         for (ItemAcervo item : itens) {
             if (item.getTitulo().equalsIgnoreCase(titulo)) {
                 return item;
             }
         }
-        throw new ItemNaoEncontradoException(titulo); // o metodo termina aqui
+        throw new ItemNaoEncontradoException(titulo);
     }
 
-    // ----- OPERACOES POR TITULO: o que o menu chama -----
-    // emprestar NAO trata a excecao de buscarPorTitulo: apenas a declara.
-    // Se o titulo nao existir, ela atravessa este metodo e sobe para quem
-    // o chamou (propagacao). A segunda excecao nasce aqui mesmo.
     public void emprestar(String titulo, Usuario usuario)
             throws ItemNaoEncontradoException, ItemIndisponivelException {
-        ItemAcervo item = buscarPorTitulo(titulo); // pode lancar e sair daqui
+        ItemAcervo item = buscarPorTitulo(titulo);
         if (!item.estaDisponivel()) {
-            throw new ItemIndisponivelException(item); // emprestado, extraviado...
+            throw new ItemIndisponivelException(item);
         }
         item.emprestar(usuario);
     }
@@ -76,40 +57,29 @@ public class Acervo {
         buscarPorTitulo(titulo).registrarExtravio();
     }
 
-    // ----- BAIXA DOS EXTRAVIADOS: remocao segura com Iterator -----
-    // Remover DENTRO de um for-each lanca ConcurrentModificationException:
-    // o for-each usa um Iterator escondido, e a lista o avisa de que foi
-    // alterada por fora. A solucao: usar o Iterator as claras e remover POR ELE.
     public int removerExtraviados() {
         int removidos = 0;
         Iterator<ItemAcervo> it = itens.iterator();
         while (it.hasNext()) {
             ItemAcervo item = it.next();
             if (item.getStatus() == StatusItem.EXTRAVIADO) {
-                it.remove(); // remove pelo iterador, nao pela lista
+                it.remove();
                 removidos++;
             }
         }
         return removidos;
     }
 
-    // ----- ORDENACAO -----
-    // Sem comparador: usa a ordem NATURAL, o compareTo() de ItemAcervo.
     public void ordenarPorTitulo() {
         Collections.sort(itens);
     }
 
-    // Com comparador: um criterio alternativo, escrito como lambda —
-    // um metodo de comparacao sem nome, passado como argumento.
     public void ordenarPorAno() {
         Comparator<ItemAcervo> porAno =
                 (a, b) -> Integer.compare(a.getAnoPublicacao(), b.getAnoPublicacao());
         Collections.sort(itens, porAno);
     }
 
-    // ----- CONTAGEM POR TIPO: o HashMap -----
-    // Map associa CHAVE -> VALOR. Aqui: nome do tipo -> quantidade.
-    // getOrDefault() devolve 0 na primeira vez que o tipo aparece.
     public Map<String, Integer> contarPorTipo() {
         Map<String, Integer> contagem = new HashMap<>();
         for (ItemAcervo item : itens) {
@@ -119,21 +89,16 @@ public class Acervo {
         return contagem;
     }
 
-    // ----- ACESSO A LISTA -----
-    // Copia defensiva: quem receber a lista pode mexer nela a vontade,
-    // sem alterar o acervo. Devolver "itens" direto furaria o encapsulamento.
     public List<ItemAcervo> getItens() {
         return new ArrayList<>(itens);
     }
 
-    // Uma linha por item, na ordem atual da lista.
     public void exibirResumo() {
         for (ItemAcervo item : itens) {
             System.out.println(item + " | " + item.calcularPrazoDevolucao() + " dias");
         }
     }
 
-    // desafio-05: nova lista so com os disponiveis; o acervo nao muda.
     public List<ItemAcervo> listarDisponiveis() {
         List<ItemAcervo> disponiveis = new ArrayList<>();
         for (ItemAcervo item : itens) {
@@ -144,7 +109,6 @@ public class Acervo {
         return disponiveis;
     }
 
-    // desafio-05: contagem por status, com o enum como chave.
     public Map<StatusItem, Integer> contarPorStatus() {
         Map<StatusItem, Integer> contagem = new HashMap<>();
         for (StatusItem s : StatusItem.values()) {
