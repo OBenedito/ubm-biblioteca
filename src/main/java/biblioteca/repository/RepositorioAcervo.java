@@ -7,7 +7,8 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Repository;
 import biblioteca.model.Acervo;
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.Jornal;
@@ -16,13 +17,14 @@ import biblioteca.model.Midia;
 import biblioteca.model.Revista;
 import biblioteca.model.StatusItem;
 
+@Repository
 public class RepositorioAcervo {
 
     public static final String SEPARADOR = ";";
     private static final String CABECALHO = "# tipo; titulo; ano; status; devolucao; campos do tipo";
     private final Path arquivo;
 
-    public RepositorioAcervo(Path arquivo) {
+    public RepositorioAcervo(@Value("${biblioteca.arquivo.acervo}") Path arquivo) {
         this.arquivo = arquivo;
     }
 
@@ -86,7 +88,6 @@ public class RepositorioAcervo {
         String[] campos = linha.split(SEPARADOR, -1);
         String titulo = campos[1];
         int ano = Integer.parseInt(campos[2]);
-
         ItemAcervo item = switch (campos[0]) {
             case "Livro" -> new Livro(titulo, campos[5], ano, Integer.parseInt(campos[6]));
             case "Revista" -> new Revista(titulo, ano, Integer.parseInt(campos[5]), campos[6]);
@@ -94,7 +95,6 @@ public class RepositorioAcervo {
             case "Jornal" -> new Jornal(titulo, LocalDate.parse(campos[5]), campos[6]);
             default -> throw new IllegalArgumentException("Tipo desconhecido: " + campos[0]);
         };
-
         StatusItem status = StatusItem.valueOf(campos[3]);
         LocalDate devolucao = campos[4].isEmpty() ? null : LocalDate.parse(campos[4]);
         item.restaurarSituacao(status, devolucao);

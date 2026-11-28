@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-
+import org.springframework.stereotype.Service;
 import biblioteca.model.Acervo;
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.ItemIndisponivelException;
@@ -19,11 +19,7 @@ import biblioteca.model.UsuarioNaoEncontradoException;
 import biblioteca.repository.RepositorioAcervo;
 import biblioteca.repository.RepositorioUsuarios;
 
-/**
- * Camada de SERVICO: regras de uso do sistema.
- * 1) NAO conversa com o usuario (sem Scanner e sem System.out).
- * 2) NAO sabe como os dados sao gravados (delega aos repositorios).
- */
+@Service
 public class BibliotecaService {
 
     private final Acervo acervo;
@@ -32,8 +28,8 @@ public class BibliotecaService {
     private final RepositorioUsuarios repositorioUsuarios;
 
     public BibliotecaService(Acervo acervo, Map<String, Usuario> usuarios,
-                             RepositorioAcervo repositorioAcervo,
-                             RepositorioUsuarios repositorioUsuarios) {
+            RepositorioAcervo repositorioAcervo,
+            RepositorioUsuarios repositorioUsuarios) {
         this.acervo = acervo;
         this.usuarios = usuarios;
         this.repositorioAcervo = repositorioAcervo;
@@ -48,28 +44,13 @@ public class BibliotecaService {
         return acervo.buscarPorTitulo(titulo);
     }
 
-    public Usuario buscarUsuario(String matricula) throws UsuarioNaoEncontradoException {
+    public Usuario buscarUsuario(String matricula)
+            throws UsuarioNaoEncontradoException {
         Usuario usuario = usuarios.get(matricula);
         if (usuario == null) {
             throw new UsuarioNaoEncontradoException(matricula);
         }
         return usuario;
-    }
-
-    public Usuario cadastrarUsuario(String nome, String matricula, String curso, String email) {
-        if (usuarios.containsKey(matricula)) {
-            throw new IllegalArgumentException("Matricula ja cadastrada: " + matricula);
-        }
-        Usuario usuario = new Usuario(nome, matricula, curso, email);
-        usuarios.put(usuario.getMatricula(), usuario);
-        return usuario;
-    }
-
-    public List<Usuario> listarUsuarios() {
-        List<Usuario> lista = new ArrayList<>(usuarios.values());
-        Comparator<Usuario> porNome = (a, b) -> a.getNome().compareTo(b.getNome());
-        Collections.sort(lista, porNome);
-        return lista;
     }
 
     public Map<StatusItem, Integer> contarPorStatus() {
@@ -90,6 +71,13 @@ public class BibliotecaService {
 
     public int quantidadeUsuarios() {
         return usuarios.size();
+    }
+
+    public List<Usuario> listarUsuarios() {
+        List<Usuario> lista = new ArrayList<>(usuarios.values());
+        Comparator<Usuario> porNome = (a, b) -> a.getNome().compareTo(b.getNome());
+        Collections.sort(lista, porNome);
+        return lista;
     }
 
     public void emprestar(String titulo, Usuario usuario, LocalDate data)
@@ -116,6 +104,15 @@ public class BibliotecaService {
 
     public int darBaixaNosExtraviados() {
         return acervo.removerExtraviados();
+    }
+
+    public Usuario cadastrarUsuario(String nome, String matricula, String curso, String email) {
+        if (usuarios.containsKey(matricula)) {
+            throw new IllegalArgumentException("Matricula ja cadastrada: " + matricula);
+        }
+        Usuario usuario = new Usuario(nome, matricula, curso, email);
+        usuarios.put(usuario.getMatricula(), usuario);
+        return usuario;
     }
 
     public void salvar() throws IOException {

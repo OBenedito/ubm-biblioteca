@@ -7,19 +7,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Repository;
 import biblioteca.model.Usuario;
 
-/**
- * Repositorio dos usuarios em arquivo texto (nome; matricula; curso; email).
- * O formato da linha saiu de Usuario e veio para ca na Aula 8.
- */
+@Repository
 public class RepositorioUsuarios {
 
     private static final String CABECALHO = "# nome; matricula; curso; email";
     private final Path arquivo;
 
-    public RepositorioUsuarios(Path arquivo) {
+    public RepositorioUsuarios(@Value("${biblioteca.arquivo.usuarios}") Path arquivo) {
         this.arquivo = arquivo;
     }
 
@@ -46,10 +44,8 @@ public class RepositorioUsuarios {
 
     private String paraLinha(Usuario usuario) {
         String sep = RepositorioAcervo.SEPARADOR;
-        String cursoLimpo = (usuario.getCurso() == null) ? "" : usuario.getCurso();
-        String emailLimpo = (usuario.getEmail() == null) ? "" : usuario.getEmail();
         return usuario.getNome() + sep + usuario.getMatricula() + sep
-                + cursoLimpo + sep + emailLimpo;
+                + usuario.getCurso() + sep + usuario.getEmail();
     }
 
     public Map<String, Usuario> carregar() throws IOException {

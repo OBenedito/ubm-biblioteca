@@ -6,7 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
-
+import org.springframework.stereotype.Component;
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.ItemIndisponivelException;
 import biblioteca.model.ItemNaoEmprestadoException;
@@ -17,6 +17,7 @@ import biblioteca.model.UsuarioNaoEncontradoException;
 import biblioteca.service.BibliotecaService;
 import biblioteca.util.Datas;
 
+@Component
 public class MenuBiblioteca {
 
     private final BibliotecaService servico;
@@ -111,7 +112,7 @@ public class MenuBiblioteca {
             LocalDate data = perguntarData("Data do emprestimo");
             servico.emprestar(titulo, usuario, data);
         } catch (ItemNaoEncontradoException | ItemIndisponivelException
-                 | UsuarioNaoEncontradoException e) {
+                | UsuarioNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         } catch (DateTimeParseException e) {
             System.out.println("Erro: data invalida: " + e.getParsedString()
@@ -152,7 +153,6 @@ public class MenuBiblioteca {
         for (StatusItem status : StatusItem.values()) {
             System.out.println(status.getDescricao() + ": " + contagem.get(status));
         }
-
         System.out.println("Itens disponiveis:");
         for (ItemAcervo item : servico.listarDisponiveis()) {
             System.out.println("- " + item);
@@ -165,7 +165,6 @@ public class MenuBiblioteca {
             List<ItemAcervo> atrasados = servico.listarAtrasados(data);
             if (atrasados.isEmpty()) {
                 System.out.println("Nenhum item em atraso em " + Datas.formatar(data));
-                return;
             }
             for (ItemAcervo item : atrasados) {
                 System.out.println("- " + item + ": " + item.diasDeAtraso(data)
@@ -192,8 +191,7 @@ public class MenuBiblioteca {
 
     private void listarUsuarios() {
         for (Usuario usuario : servico.listarUsuarios()) {
-            System.out.println(usuario.getNome() + " (" + usuario.getMatricula()
-                    + ") - " + usuario.getCurso());
+            System.out.println("- " + usuario + " - " + usuario.getCurso());
         }
     }
 
