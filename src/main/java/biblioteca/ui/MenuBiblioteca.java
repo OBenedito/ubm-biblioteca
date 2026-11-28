@@ -15,16 +15,19 @@ import biblioteca.model.StatusItem;
 import biblioteca.model.Usuario;
 import biblioteca.model.UsuarioNaoEncontradoException;
 import biblioteca.service.BibliotecaService;
+import biblioteca.service.EstatisticasService;
 import biblioteca.util.Datas;
 
 @Component
 public class MenuBiblioteca {
 
     private final BibliotecaService servico;
+    private final EstatisticasService estatisticas;
     private final Scanner entrada = new Scanner(System.in);
 
-    public MenuBiblioteca(BibliotecaService servico) {
+    public MenuBiblioteca(BibliotecaService servico, EstatisticasService estatisticas) {
         this.servico = servico;
+        this.estatisticas = estatisticas;
     }
 
     public void executar() {
@@ -43,8 +46,9 @@ public class MenuBiblioteca {
                 case 8 -> exibirAtrasados();
                 case 9 -> cadastrarUsuario();
                 case 10 -> listarUsuarios();
+                case 11 -> exibirEstatisticas();
                 case 0 -> salvarESair();
-                default -> System.out.println("Opcao invalida: escolha de 0 a 10.");
+                default -> System.out.println("Opcao invalida: escolha de 0 a 11.");
             }
         } while (opcao != 0);
     }
@@ -62,6 +66,7 @@ public class MenuBiblioteca {
         System.out.println("8 - Itens em atraso");
         System.out.println("9 - Cadastrar usuario");
         System.out.println("10 - Listar usuarios");
+        System.out.println("11 - Estatisticas do acervo");
         System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
@@ -192,6 +197,19 @@ public class MenuBiblioteca {
     private void listarUsuarios() {
         for (Usuario usuario : servico.listarUsuarios()) {
             System.out.println("- " + usuario + " - " + usuario.getCurso());
+        }
+    }
+
+    private void exibirEstatisticas() {
+        try {
+            LocalDate data = perguntarData("Data de referencia");
+            System.out.println("Emprestados: " + estatisticas.quantidadeEmprestados());
+            System.out.println("Atrasados em " + Datas.formatar(data) + ": "
+                    + estatisticas.quantidadeAtrasados(data));
+            System.out.println("Disponiveis: " + estatisticas.percentualDisponivel() + "%");
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
         }
     }
 

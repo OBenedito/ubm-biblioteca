@@ -4,13 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import biblioteca.model.Acervo;
+import biblioteca.model.ItemIndisponivelException;
+import biblioteca.model.ItemNaoEncontradoException;
+import biblioteca.model.Usuario;
 import biblioteca.service.BibliotecaService;
+import biblioteca.service.EstatisticasService;
 import biblioteca.web.InicioController;
 
 @SpringBootTest
@@ -51,5 +57,17 @@ class MontagemSpringTest {
     void paginaInicialMostraAcervo() {
         String pagina = contexto.getBean(InicioController.class).inicio();
         assertTrue(pagina.contains("Acervo: 6 itens, 0 emprestado(s)"));
+    }
+
+    @Test
+    @DirtiesContext
+    void estatisticasEnxergaMesmoServico()
+            throws ItemNaoEncontradoException, ItemIndisponivelException {
+        EstatisticasService estatisticas = contexto.getBean(EstatisticasService.class);
+        Usuario ana = new Usuario("Ana Souza", "2026101");
+
+        servico.emprestar("Dom Casmurro", ana, LocalDate.of(2026, 10, 16));
+
+        assertEquals(1, estatisticas.quantidadeEmprestados());
     }
 }
