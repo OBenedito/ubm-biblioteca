@@ -1,5 +1,7 @@
 package biblioteca.model;
 
+import java.util.Map;
+
 public final class Livro extends ItemAcervo {
 
     private String autor;
@@ -31,10 +33,11 @@ public final class Livro extends ItemAcervo {
     }
 
     @Override
-    public void exibirFicha() {
-        super.exibirFicha();
-        System.out.println("Autor  : " + autor);
-        System.out.println("Paginas: " + numeroPaginas);
+    public Map<String, String> getFicha() {
+        Map<String, String> ficha = super.getFicha();
+        ficha.put("Autor", autor);
+        ficha.put("Paginas", String.valueOf(numeroPaginas));
+        return ficha;
     }
 
     @Override

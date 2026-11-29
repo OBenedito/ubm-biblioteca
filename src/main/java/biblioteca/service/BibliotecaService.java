@@ -80,26 +80,29 @@ public class BibliotecaService {
         return lista;
     }
 
-    public void emprestar(String titulo, Usuario usuario, LocalDate data)
+    public ItemAcervo emprestar(String titulo, Usuario usuario, LocalDate data)
             throws ItemNaoEncontradoException, ItemIndisponivelException {
         ItemAcervo item = acervo.buscarPorTitulo(titulo);
         if (!item.estaDisponivel()) {
             throw new ItemIndisponivelException(item);
         }
         item.emprestar(usuario, data);
+        return item;
     }
 
-    public void devolver(String titulo, LocalDate data)
+    public long devolver(String titulo, LocalDate data)
             throws ItemNaoEncontradoException, ItemNaoEmprestadoException {
         ItemAcervo item = acervo.buscarPorTitulo(titulo);
         if (item.getStatus() != StatusItem.EMPRESTADO) {
             throw new ItemNaoEmprestadoException(item);
         }
-        item.devolver(data);
+        return item.devolver(data);
     }
 
-    public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {
-        acervo.buscarPorTitulo(titulo).registrarExtravio();
+    public ItemAcervo registrarExtravio(String titulo) throws ItemNaoEncontradoException {
+        ItemAcervo item = acervo.buscarPorTitulo(titulo);
+        item.registrarExtravio();
+        return item;
     }
 
     public int darBaixaNosExtraviados() {

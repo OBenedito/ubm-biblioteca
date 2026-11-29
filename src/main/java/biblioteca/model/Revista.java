@@ -1,5 +1,7 @@
 package biblioteca.model;
 
+import java.util.Map;
+
 public final class Revista extends ItemAcervo {
 
     private int edicao;
@@ -22,10 +24,11 @@ public final class Revista extends ItemAcervo {
     }
 
     @Override
-    public void exibirFicha() {
-        super.exibirFicha();
-        System.out.println("Edicao : " + edicao);
-        System.out.println("Period.: " + periodicidade);
+    public Map<String, String> getFicha() {
+        Map<String, String> ficha = super.getFicha();
+        ficha.put("Edicao", String.valueOf(edicao));
+        ficha.put("Period.", periodicidade);
+        return ficha;
     }
 
     @Override

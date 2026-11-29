@@ -2,15 +2,15 @@ package biblioteca.model;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
-
 import biblioteca.util.Datas;
 
 public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemAcervo>
         permits Livro, Revista, Midia, Jornal {
 
     public static final int PRAZO_PADRAO = 7;
-
     private static int totalItens = 0;
 
     private final String titulo;
@@ -39,14 +39,15 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
 
     public abstract String getTipo();
 
-    public void exibirFicha() {
-        System.out.println("--- " + getTipo() + " ---");
-        System.out.println("Titulo : " + titulo);
-        System.out.println("Ano    : " + anoPublicacao);
-        System.out.println("Status : " + status.getDescricao());
+    public Map<String, String> getFicha() {
+        Map<String, String> ficha = new LinkedHashMap<>();
+        ficha.put("Titulo", titulo);
+        ficha.put("Ano", String.valueOf(anoPublicacao));
+        ficha.put("Status", status.getDescricao());
         if (dataDevolucaoPrevista != null) {
-            System.out.println("Devolver: " + Datas.formatar(dataDevolucaoPrevista));
+            ficha.put("Devolver", Datas.formatar(dataDevolucaoPrevista));
         }
+        return ficha;
     }
 
     @Override
@@ -56,14 +57,11 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
 
     public void emprestar(Usuario usuario, LocalDate dataEmprestimo) {
         if (!status.permiteEmprestimo()) {
-            System.out.println(titulo + ": indisponivel (" + status.getDescricao() + ")");
-            return;
+            throw new IllegalStateException(
+                    titulo + ": indisponivel (" + status.getDescricao() + ")");
         }
         status = StatusItem.EMPRESTADO;
         dataDevolucaoPrevista = dataEmprestimo.plusDays(calcularPrazoDevolucao());
-        System.out.println(titulo + " emprestado a " + usuario.getNome()
-                + " por " + calcularPrazoDevolucao() + " dias (devolver ate "
-                + Datas.formatar(dataDevolucaoPrevista) + ")");
     }
 
     @Override
@@ -71,15 +69,11 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
         devolver(LocalDate.now());
     }
 
-    public void devolver(LocalDate dataDevolucao) {
+    public long devolver(LocalDate dataDevolucao) {
         long atraso = diasDeAtraso(dataDevolucao);
         status = StatusItem.DISPONIVEL;
         dataDevolucaoPrevista = null;
-        if (atraso > 0) {
-            System.out.println(titulo + " devolvido com " + atraso + " dia(s) de atraso");
-        } else {
-            System.out.println(titulo + " devolvido");
-        }
+        return atraso;
     }
 
     public long diasDeAtraso(LocalDate data) {
@@ -96,12 +90,6 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
     public void registrarExtravio() {
         status = StatusItem.EXTRAVIADO;
         dataDevolucaoPrevista = null;
-        System.out.println(titulo + " registrado como extraviado");
-    }
-
-    @Override
-    public boolean estaDisponivel() {
-        return status == StatusItem.DISPONIVEL;
     }
 
     public void restaurarSituacao(StatusItem status, LocalDate dataDevolucaoPrevista) {
@@ -119,6 +107,11 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
     }
 
     @Override
+    public boolean estaDisponivel() {
+        return status == StatusItem.DISPONIVEL;
+    }
+
+    @Override
     public String toString() {
         return titulo + " (" + anoPublicacao + ")";
     }
@@ -132,8 +125,7 @@ public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemA
             return false;
         }
         ItemAcervo outro = (ItemAcervo) obj;
-        return titulo.equals(outro.titulo)
-                && anoPublicacao == outro.anoPublicacao;
+        return titulo.equals(outro.titulo) && anoPublicacao == outro.anoPublicacao;
     }
 
     @Override

@@ -102,10 +102,16 @@ public class MenuBiblioteca {
     private void buscar() {
         String titulo = perguntar("Titulo: ");
         try {
-            ItemAcervo item = servico.buscarPorTitulo(titulo);
-            item.exibirFicha();
+            imprimirFicha(servico.buscarPorTitulo(titulo));
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    private void imprimirFicha(ItemAcervo item) {
+        System.out.println("--- " + item.getTipo() + " ---");
+        for (Map.Entry<String, String> linha : item.getFicha().entrySet()) {
+            System.out.println(String.format("%-7s: %s", linha.getKey(), linha.getValue()));
         }
     }
 
@@ -115,7 +121,10 @@ public class MenuBiblioteca {
         try {
             Usuario usuario = servico.buscarUsuario(matricula);
             LocalDate data = perguntarData("Data do emprestimo");
-            servico.emprestar(titulo, usuario, data);
+            ItemAcervo item = servico.emprestar(titulo, usuario, data);
+            System.out.println(item.getTitulo() + " emprestado a " + usuario.getNome()
+                    + " por " + item.calcularPrazoDevolucao() + " dias (devolver ate "
+                    + Datas.formatar(item.getDataDevolucaoPrevista()) + ")");
         } catch (ItemNaoEncontradoException | ItemIndisponivelException
                 | UsuarioNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
@@ -129,7 +138,13 @@ public class MenuBiblioteca {
         String titulo = perguntar("Titulo: ");
         try {
             LocalDate data = perguntarData("Data da devolucao");
-            servico.devolver(titulo, data);
+            ItemAcervo item = servico.buscarPorTitulo(titulo);
+            long atraso = servico.devolver(titulo, data);
+            if (atraso > 0) {
+                System.out.println(item.getTitulo() + " devolvido com " + atraso + " dia(s) de atraso");
+            } else {
+                System.out.println(item.getTitulo() + " devolvido");
+            }
         } catch (ItemNaoEncontradoException | ItemNaoEmprestadoException e) {
             System.out.println("Erro: " + e.getMessage());
         } catch (DateTimeParseException e) {
@@ -141,7 +156,8 @@ public class MenuBiblioteca {
     private void registrarExtravio() {
         String titulo = perguntar("Titulo: ");
         try {
-            servico.registrarExtravio(titulo);
+            ItemAcervo item = servico.registrarExtravio(titulo);
+            System.out.println(item.getTitulo() + " registrado como extraviado");
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         }

@@ -1,7 +1,7 @@
 package biblioteca.model;
 
 import java.time.LocalDate;
-
+import java.util.Map;
 import biblioteca.util.Datas;
 
 public final class Jornal extends ItemAcervo {
@@ -26,10 +26,11 @@ public final class Jornal extends ItemAcervo {
     }
 
     @Override
-    public void exibirFicha() {
-        super.exibirFicha();
-        System.out.println("Data   : " + Datas.formatar(dataEdicao));
-        System.out.println("Editoria: " + editoria);
+    public Map<String, String> getFicha() {
+        Map<String, String> ficha = super.getFicha();
+        ficha.put("Edicao", Datas.formatar(dataEdicao));
+        ficha.put("Editoria", editoria);
+        return ficha;
     }
 
     @Override
