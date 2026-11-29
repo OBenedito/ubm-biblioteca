@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.ui.ExtendedModelMap;
 import biblioteca.model.Acervo;
 import biblioteca.model.ItemIndisponivelException;
 import biblioteca.model.ItemNaoEncontradoException;
@@ -55,8 +56,11 @@ class MontagemSpringTest {
 
     @Test
     void paginaInicialMostraAcervo() {
-        String pagina = contexto.getBean(InicioController.class).inicio();
-        assertTrue(pagina.contains("Acervo: 6 itens, 0 emprestado(s)"));
+        ExtendedModelMap modelo = new ExtendedModelMap();
+        String visao = contexto.getBean(InicioController.class).inicio(modelo);
+        assertEquals("inicio", visao);
+        assertEquals(6, modelo.getAttribute("tamanhoAcervo"));
+        assertEquals(100, modelo.getAttribute("percentualDisponivel"));
     }
 
     @Test

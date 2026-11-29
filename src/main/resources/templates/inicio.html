@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>UBM Biblioteca</title>
+    <link rel="stylesheet" href="../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <h1>UBM Biblioteca no ar com Spring MVC</h1>
+    <section class="cartoes">
+        <div class="cartao">
+            <span class="numero" th:text="${tamanhoAcervo}">6</span>
+            <span class="legenda">itens no acervo</span>
+        </div>
+        <div class="cartao">
+            <span class="numero" th:text="${quantidadeUsuarios}">2</span>
+            <span class="legenda">usuarios</span>
+        </div>
+        <div class="cartao">
+            <span class="numero" th:text="${percentualDisponivel} + '%'">100%</span>
+            <span class="legenda">disponivel</span>
+        </div>
+    </section>
+    <h2>Situacao do acervo</h2>
+    <table>
+        <thead>
+            <tr><th>Status</th><th>Itens</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="s : ${status}">
+                <td th:text="${s.descricao}">Disponivel</td>
+                <td th:text="${contagem.get(s)}">6</td>
+            </tr>
+        </tbody>
+    </table>
+    <p><a class="botao" th:href="@{/acervo}">Ver o catalogo</a></p>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>

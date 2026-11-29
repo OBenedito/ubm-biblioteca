@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${item.titulo} + ' - UBM Biblioteca'">Ficha - UBM Biblioteca</title>
+    <link rel="stylesheet" href="../../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <p class="tipo" th:text="${item.tipo}">Livro</p>
+    <h1 th:text="${item.titulo}">Dom Casmurro</h1>
+    <table class="ficha">
+        <tr th:each="linha : ${item.ficha}">
+            <th th:text="${linha.key}">Titulo</th>
+            <td th:text="${linha.value}">Dom Casmurro</td>
+        </tr>
+    </table>
+    <p><a class="botao" th:href="@{/acervo}">Voltar ao catalogo</a></p>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Item nao encontrado - UBM Biblioteca</title>
+    <link rel="stylesheet" href="../../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <h1>Item nao encontrado</h1>
+    <p class="alerta" th:text="${mensagem}">Item nao encontrado: Xyz</p>
+    <p><a class="botao" th:href="@{/acervo}">Voltar ao catalogo</a></p>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>

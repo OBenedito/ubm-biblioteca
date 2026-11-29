@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="cabecalho" class="cabecalho">
+    <a class="marca" th:href="@{/}">UBM Biblioteca</a>
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/acervo}">Acervo</a>
+    </nav>
+</header>
+<footer th:fragment="rodape" class="rodape">
+    Laboratorio de Programacao Orientada a Objetos - UBM 2026/2 - Spring MVC + Thymeleaf
+</footer>
+</body>
+</html>

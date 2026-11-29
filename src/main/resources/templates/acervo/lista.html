@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Acervo - UBM Biblioteca</title>
+    <link rel="stylesheet" href="../../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <h1>Catalogo do acervo <small th:text="${#lists.size(itens)} + ' itens'">6 itens</small></h1>
+    <table class="catalogo">
+        <thead>
+            <tr>
+                <th>Tipo</th><th>Titulo</th><th>Ano</th>
+                <th>Prazo (dias)</th><th>Status</th><th>Devolver ate</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${itens}">
+                <td th:text="${item.tipo}">Livro</td>
+                <td><a th:href="@{/acervo/{titulo}(titulo=${item.titulo})}"
+                       th:text="${item.titulo}">Dom Casmurro</a></td>
+                <td th:text="${item.anoPublicacao}">1899</td>
+                <td th:text="${item.calcularPrazoDevolucao()}">14</td>
+                <td><span class="selo"
+                          th:classappend="${#strings.toLowerCase(item.status.name())}"
+                          th:text="${item.status.descricao}">Disponivel</span></td>
+                <td th:text="${item.dataDevolucaoPrevista != null} ? ${#temporals.format(item.dataDevolucaoPrevista, 'dd/MM/yyyy')} : '-'">-</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="aviso" th:if="${#lists.isEmpty(itens)}">O acervo esta vazio.</p>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>
