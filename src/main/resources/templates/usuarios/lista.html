@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios - UBM Biblioteca</title>
+    <link rel="stylesheet" href="../../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <h1>Usuarios <small th:text="${#lists.size(usuarios)} + ' cadastrados'">2 cadastrados</small></h1>
+    <table>
+        <thead>
+            <tr><th>Nome</th><th>Matricula</th><th>Curso</th><th>E-mail</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nome}">Ana Souza</td>
+                <td th:text="${u.matricula}">2026101</td>
+                <td th:text="${u.curso}">Engenharia de Software</td>
+                <td th:text="${u.email}">ana.souza@aluno.ubm.br</td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>

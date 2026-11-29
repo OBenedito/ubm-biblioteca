@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Itens em atraso - UBM Biblioteca</title>
+    <link rel="stylesheet" href="../../static/css/biblioteca.css" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecalho}">cabecalho</header>
+<main>
+    <h1>Itens em atraso</h1>
+    <form th:action="@{/acervo/atrasados}" method="get">
+        <label>Data de referencia
+            <input type="date" name="data" th:value="${data}">
+        </label>
+        <button type="submit">Consultar</button>
+    </form>
+    <table th:unless="${#lists.isEmpty(itens)}">
+        <thead>
+            <tr><th>Titulo</th><th>Devolver ate</th><th>Dias de atraso</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${itens}">
+                <td><a th:href="@{/acervo/{titulo}(titulo=${item.titulo})}"
+                       th:text="${item.titulo}">Central do Brasil</a></td>
+                <td th:text="${#temporals.format(item.dataDevolucaoPrevista, 'dd/MM/yyyy')}">19/10/2026</td>
+                <td th:text="${item.diasDeAtraso(data)}">1</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="aviso" th:if="${#lists.isEmpty(itens)}"
+       th:text="'Nenhum item em atraso em ' + ${#temporals.format(data, 'dd/MM/yyyy')}">
+        Nenhum item em atraso em 20/10/2026</p>
+</main>
+<footer th:replace="~{fragmentos :: rodape}">rodape</footer>
+</body>
+</html>

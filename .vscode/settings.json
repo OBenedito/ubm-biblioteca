@@ -7,5 +7,7 @@
     "java.configuration.runtimes": [],
     "debug.javascript.defaultRuntimeExecutable": {
         "pwa-node": "node"
-    }
+    },
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }
